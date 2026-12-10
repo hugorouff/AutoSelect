@@ -28,12 +28,17 @@ def convert(raw):
     days = {r['date_extraction'] for r in rows}
     if len(days)!=1: raise ValueError('Dates incoherentes')
     return {'source':URL,'date':days.pop(),'rows':sorted(rows,key=lambda x:(x['identifiant'],x['annee']))}
+def filter_electric(data):
+    rules = json.loads((ROOT / 'public/data/electric-models.json').read_text(encoding='utf-8'))
+    rows = [r for r in data['rows'] if r['identifiant'] in rules and r['annee'] >= rules[r['identifiant']]]
+    if len(rows) < 100: raise ValueError('Catalogue electrique incomplet')
+    return {**data, 'rows': rows}
 def main():
     if len(sys.argv)>1: raw=Path(sys.argv[1]).read_bytes()
     else:
         with urlopen(Request(URL,headers={'User-Agent':'AutoSelect student project/5'}),timeout=45) as response: raw=response.read(20_000_001)
     if len(raw)>20_000_000: raise ValueError('CSV trop volumineux')
-    data=convert(raw)
+    data=filter_electric(convert(raw))
     if OUT.exists():
         old=json.loads(OUT.read_text(encoding='utf-8'))
         if old.get('date') and data['date']<old['date']: raise ValueError('Releve anterieur')

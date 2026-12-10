@@ -1,3 +1,4 @@
+import {isElectric} from '../_utils/electric';
 import {Injectable, inject, signal, computed} from '@angular/core';
 import {Router} from '@angular/router';
 import {Saved} from '../_interfaces/saved';
@@ -8,8 +9,6 @@ const GARAGE_KEY = 'autoselect-garage-v5';
 @Injectable({providedIn: 'root'})
 export class AutoSelectState {
   private router = inject(Router);
-  photo = 'https://upload.wikimedia.org/wikipedia/commons/7/78/2021_Porsche_911_GT3_%28992%29.jpg';
-  photoFailed = signal(false);
   error = signal('');
 
   // Financement
@@ -21,8 +20,8 @@ export class AutoSelectState {
   months = signal(60);
   rate = signal(4.5);
   km = signal(15000);
-  fuel = signal(1.85);
-  consumption = signal(7);
+  fuel = signal(0.25);
+  consumption = signal(18);
   insurance = signal(900);
   maintenance = signal(600);
   monthly = computed(() => {
@@ -36,7 +35,7 @@ export class AutoSelectState {
   comparison = signal<Saved[]>([]);
 
   restore(): Saved[] {
-    try { return JSON.parse(localStorage.getItem(GARAGE_KEY) || '[]'); } catch { return []; }
+    try { return (JSON.parse(localStorage.getItem(GARAGE_KEY) || '[]') as Saved[]).filter(s => !!s.electricId && isElectric(s.electricId, s.year)); } catch { return []; }
   }
   persist() {
     try { localStorage.setItem(GARAGE_KEY, JSON.stringify(this.garage())); } catch { this.error.set('Stockage local indisponible.'); }
@@ -46,10 +45,9 @@ export class AutoSelectState {
     void this.router.navigateByUrl(paths[p] || '/');
   }
   compare(s: Saved | null) {
-    if (s) { this.comparison.update(x => [...x.slice(-2), s]); this.go('Comparateur'); }
+    if (s?.electricId && isElectric(s.electricId, s.year)) { this.comparison.update(x => x.some(v => v.electricId === s.electricId && v.year === s.year && v.source === s.source) ? x : [...x.slice(-2), s]); this.go('Comparateur'); }
   }
   remove(id: string) { this.garage.update(x => x.filter(s => s.id !== id)); this.persist(); }
   removeComparison(s: Saved) { this.comparison.update(xs => xs.filter(x => x !== s)); }
-  print() { window.print(); }
   num(v: unknown, min = 0) { return Math.max(min, Number(v) || 0); }
 }

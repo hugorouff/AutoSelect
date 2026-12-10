@@ -9,6 +9,11 @@ def fixture(n=120):
 class Test(unittest.TestCase):
     def test_valid(self):
         d=m.convert(fixture()); self.assertEqual(len(d['rows']),120); self.assertEqual(d['rows'][0]['prix_median_france_eur'],15000.5); self.assertIsNone(d['rows'][0]['prix_median_allemagne_eur'])
+    def test_electric(self):
+        rows=[{'identifiant':'tesla/model-3','annee':2020} for _ in range(110)]
+        rows += [{'identifiant':'peugeot/208','annee':2025},{'identifiant':'renault/r5','annee':1990},{'identifiant':'renault/r5','annee':2025}]
+        d=m.filter_electric({'rows':rows}); self.assertEqual(len(d['rows']),111)
+        self.assertTrue(all(x['identifiant'] in ['tesla/model-3','renault/r5'] for x in d['rows']))
     def test_partial(self):
         with self.assertRaises(ValueError): m.convert(fixture(2))
     def test_invalid(self):

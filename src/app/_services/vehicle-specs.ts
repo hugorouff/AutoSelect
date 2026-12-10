@@ -34,6 +34,7 @@ export class VehicleSpecsService {
 
   find(brand: string | undefined, model: string | undefined): ModelSpecs | null {
     if (!brand || !model) return null;
-    return this.data()?.models[vehicleKey(brand, model)] ?? null;
+    const spec = this.data()?.models[vehicleKey(brand, model)];
+    return spec?.energies.length === 1 && spec.energies[0] === "Électrique" ? spec : null;
   }
 }

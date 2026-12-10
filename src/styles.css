@@ -1,4 +1,3 @@
 @import "tailwindcss";
 @theme { --color-carbon: #101114; --color-sport: #e10600; --color-titanium: #8c929c; --color-panel: #191b20; }
 body { background:#101114; color:#f5f5f5; font-family:system-ui,sans-serif; margin:0; } button {cursor:pointer} button:disabled,select:disabled,input:disabled {opacity:.45;cursor:not-allowed} input,select {background:#202229;color:#fff;border:1px solid #41434b;border-radius:.5rem;padding:.7rem;width:100%} input[type=checkbox]{width:auto;accent-color:#e10600} :focus-visible{outline:2px solid #ff514b;outline-offset:3px} .hero{background:radial-gradient(ellipse at 82% 55%,#5a1718 0%,#1d171c 32%,#101114 68%)}
-@media print {header,footer,button,nav,.no-print{display:none!important}body{background:white;color:black}section{color:black!important;background:white!important}}

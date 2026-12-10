@@ -1,0 +1,2 @@
+import {carMesh,projectMesh} from './car-mesh';
+describe('Maquette 3D',()=>{it('produit des polygones projetés finis et pivote réellement',()=>{const mesh=carMesh('tesla/model-3','#357da8');const a=projectMesh(mesh,0,20,.85),b=projectMesh(mesh,90,20,.85);expect(a.length).toBeGreaterThan(100);expect(a.every(f=>!f.points.includes('NaN')&&Number.isFinite(f.depth))).toBe(true);expect(a[0].points).not.toEqual(b[0].points);});it('change de géométrie selon la carrosserie',()=>{expect(carMesh('renault/zoe','#357da8')).not.toEqual(carMesh('volkswagen/id-buzz','#357da8'));});});

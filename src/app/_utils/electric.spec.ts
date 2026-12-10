@@ -1,0 +1,2 @@
+import {isElectric} from './electric';
+describe('Catalogue électrique',()=>{it('exclut les motorisations mixtes et inconnues',()=>{expect(isElectric('tesla/model-3')).toBe(true);expect(isElectric('renault/zoe')).toBe(true);expect(isElectric('peugeot/208')).toBe(false);expect(isElectric('bmw/i3')).toBe(false);expect(isElectric('unknown')).toBe(false);});it('distingue la R5 historique de la génération électrique',()=>{expect(isElectric('renault/r5',1990)).toBe(false);expect(isElectric('renault/r5',2025)).toBe(true);});});

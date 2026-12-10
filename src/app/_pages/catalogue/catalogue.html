@@ -1,5 +1,5 @@
-<h1 class="text-4xl font-black">Catalogue <span class="text-sport">occasion</span></h1>
-<p class="text-titanium mt-2">Prix médians demandés dans les annonces, par modèle et année. Il ne s'agit pas de véhicules individuels disponibles à la vente.</p>
+<h1 class="text-4xl font-black">Catalogue <span class="text-sport">100 % électrique</span></h1>
+<p class="text-titanium mt-2">Prix médians demandés dans les annonces, par modèle et année. Seuls les modèles identifiables comme électriques sans ambiguïté sont retenus. Il ne s'agit pas de véhicules individuels disponibles à la vente.</p>
 @if (data()?.date; as day) {
   <p class="text-sm mt-3">Source : <a class="underline" href="https://karoto.fr/donnees">Karoto (karoto.fr)</a>, données du {{ day }} · Licence Ouverte 2.0</p>
 }
@@ -10,7 +10,7 @@
 
 <div class="bg-panel border border-white/10 rounded-2xl p-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
   <label>Recherche
-    <input [ngModel]="query()" (ngModelChange)="update(query, $event)" placeholder="BMW, Golf, 2022…">
+    <input [ngModel]="query()" (ngModelChange)="update(query, $event)" placeholder="Tesla, Zoe, 2022…">
   </label>
   <label>Marque
     <select [ngModel]="make()" (ngModelChange)="selectMake($event)">
@@ -28,18 +28,6 @@
     <select [ngModel]="year()" (ngModelChange)="update(year, $event)">
       <option value="">Toutes</option>
       @for (y of years(); track y) { <option [value]="y">{{ y }}</option> }
-    </select>
-  </label>
-  <label>Énergie
-    <select [ngModel]="energy()" (ngModelChange)="update(energy, $event)" [disabled]="!energies().length">
-      <option value="">{{ energies().length ? 'Toutes' : 'Non disponible' }}</option>
-      @for (e of energies(); track e) { <option [value]="e">{{ e }}</option> }
-    </select>
-  </label>
-  <label>Transmission
-    <select [ngModel]="transmission()" (ngModelChange)="update(transmission, $event)" [disabled]="!transmissions().length">
-      <option value="">{{ transmissions().length ? 'Toutes' : 'Non disponible' }}</option>
-      @for (t of transmissions(); track t) { <option [value]="t">{{ t }}</option> }
     </select>
   </label>
   <label>Marché
@@ -67,7 +55,7 @@
   <p class="text-titanium text-sm mt-3">
     Énergie et transmission : motorisations de la gamme neuve actuelle de chaque modèle
     (<a class="underline" [href]="specs.data()?.source">ADEME Car Labelling</a>, import du {{ specs.data()?.date }}).
-    Un modèle ancien ou qui n’est plus vendu neuf n’apparaît pas avec ces filtres.
+    Les modèles à motorisations mixtes sont exclus du catalogue, car les prix Karoto ne distinguent pas les énergies.
   </p>
 } @else if (specs.failed() || (specs.data() && !specs.loading())) {
   <p class="text-titanium text-sm mt-3">Caractéristiques techniques indisponibles : lancez le workflow GitHub Actions pour importer les données ADEME.</p>
@@ -79,6 +67,8 @@
     @let s = specsFor(r);
     <article class="bg-panel border border-white/10 rounded-2xl p-6">
       <app-vehicle-photo [brand]="r.marque" [model]="r.modele" />
+      <app-vehicle-3d [model]="r.identifiant" />
+      <p class="text-sport text-sm mt-2">100 % électrique</p>
       <p class="text-sport text-xs uppercase tracking-widest mt-3">Occasion · {{ r.annee }}</p>
       <h2 class="text-2xl font-black mt-2">{{ r.marque }} {{ r.modele }}</h2>
       @if (s) {
@@ -90,7 +80,6 @@
       @if (s) {
         <dl class="grid grid-cols-2 gap-2 mt-3 text-sm">
           <dt>Puissance</dt><dd>{{ s.power | range:'ch' }}</dd>
-          <dt>Consommation</dt><dd>{{ s.fuel | range:'L/100 km':1 }}</dd>
           @if(s.electric){<dt>Consommation électrique</dt><dd>{{s.electric | range:'kWh/100 km':1}}</dd>}
           <dt>CO2</dt><dd>{{s.co2 | range:'g/km'}}</dd>
           <dt>Prix neuf</dt><dd>{{s.price | range:'€'}}</dd>

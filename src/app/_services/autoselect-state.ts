@@ -6,11 +6,11 @@ import {Saved} from '../_interfaces/saved';
 @Injectable({providedIn:'root'})
 export class AutoSelectState {
  private router=inject(Router); api=inject(CarApi); photo='https://upload.wikimedia.org/wikipedia/commons/7/78/2021_Porsche_911_GT3_%28992%29.jpg'; photoFailed=signal(false); makes=signal<Item[]>([]);models=signal<Item[]>([]);variants=signal<Item[]>([]);colors=signal<Item[]>([]);make=signal('');model=signal('');selected=signal<Item|null>(null);busy=signal(false);error=signal('');search=signal('');private seq=0;
- base=signal(35000);color=signal('Noir carbone');extras=signal<string[]>([]);options=[{name:'Pack sport',price:2500},{name:'Jantes 19 pouces',price:1200},{name:'Toit panoramique',price:1000},{name:'Audio premium',price:800}];total=computed(()=>this.base()+this.options.filter(x=>this.extras().includes(x.name)).reduce((s,x)=>s+x.price,0));
+ base=signal(0);color=signal('Noir carbone');extras=signal<string[]>([]);options=[{name:'Pack sport',price:2500},{name:'Jantes 19 pouces',price:1200},{name:'Toit panoramique',price:1000},{name:'Audio premium',price:800}];total=computed(()=>this.base()+this.options.filter(x=>this.extras().includes(x.name)).reduce((s,x)=>s+x.price,0));
  garage=signal<Saved[]>(this.restore()); comparison=signal<Saved[]>([]); deposit=signal(5000);months=signal(60);rate=signal(4.5);km=signal(15000);fuel=signal(1.85);consumption=signal(7);insurance=signal(900);maintenance=signal(600);monthly=computed(()=>{const p=Math.max(0,this.total()-this.deposit()),r=this.rate()/1200,n=this.months();return n>0?(r===0?p/n:p*r/(1-Math.pow(1+r,-n))):0});annual=computed(()=>this.km()/100*this.consumption()*this.fuel()+this.insurance()+this.maintenance());
  
- restore():Saved[]{try{return JSON.parse(localStorage.getItem('autoselect-garage')||'[]')}catch{return []}}
- persist(){try{localStorage.setItem('autoselect-garage',JSON.stringify(this.garage()))}catch{this.error.set('Stockage local indisponible.')}}
+ restore():Saved[]{try{return JSON.parse(localStorage.getItem('autoselect-garage-v5')||'[]')}catch{return []}}
+ persist(){try{localStorage.setItem('autoselect-garage-v5',JSON.stringify(this.garage()))}catch{this.error.set('Stockage local indisponible.')}}
  go(p:string){const paths:Record<string,string>={Accueil:'/',Catalogue:'/catalogue',Comparateur:'/comparateur',Financement:'/financement',Garage:'/garage'};void this.router.navigateByUrl(paths[p]||'/');}
  async request(fn:()=>Promise<void>){const token=++this.seq;this.busy.set(true);this.error.set('');try{await fn()}catch{if(token===this.seq)this.error.set('API indisponible ou limite atteinte. Réessayez dans quelques instants.')}finally{if(token===this.seq)this.busy.set(false)}}
  private makeQuery=0;

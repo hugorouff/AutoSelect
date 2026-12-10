@@ -1,34 +1,29 @@
-# AutoSelect V3 - Projet Fil orange
-Angular 22, TypeScript 6, Tailwind CSS 4. Aucun backend.
+# AutoSelect V5
 
-## Installation (Node 24.15+ dans la branche 24)
+Angular 22 / Tailwind CSS 4 / Nginx / Docker / Render. Aucun backend ni cle API.
+
+## Prix du marche occasion
+
+Source : Karoto (karoto.fr), https://karoto.fr/donnees/prix-modeles-annees.csv, Licence Ouverte 2.0. Les prix sont des medianes demandees, pas des annonces individuelles ni des tarifs neufs. Le catalogue est vide avant le premier import (aucun prix invente). Le configurateur fictif V4 est remplace par le catalogue de marche. Les anciennes sauvegardes fictives sont isolees sous une nouvelle cle LocalStorage. Les prix sauvegardes restent ceux de la date de selection.
+
+## Local (Windows)
+
+Installer Node.js 24 compatible Angular 22 et Python 3, puis :
+
 ```powershell
-npm install -g @angular/cli@22
+py -3 scripts/update-market.py
 npm install
-ng serve
+npm start
 ```
-Ouvrir http://localhost:4200. Compilation : `npm run build`.
 
-## Correspondance avec le cours Angular fourni
-- 2 : CLI Angular 22.
-- 3 : Tailwind CSS 4. Variante : integration PostCSS dans Angular plutot que generation manuelle input/output CSS, pour automatiser la compilation Render.
-- 5-7 : composants, interpolation, property/event binding, FormsModule, ngModel, signals, ngOnInit.
-- 8 : CurrencyPipe, locale fr-FR.
-- 9-10 : composants standalone, dossiers _pages, header/footer, RouterLink, RouterOutlet.
-- 11-12 : loadComponent pour charger les pages a la demande ; layout commun.
-- 13 : @if, @for avec track et @empty.
-- 14 : @Input et @Output dans vehicle-card.
-- 15 : interfaces Item et Saved, types de reponses API.
+Si Python ne peut pas acceder a Karoto, telecharger le CSV officiel dans le navigateur, puis `py -3 scripts/update-market.py chemin-vers-fichier.csv`.
 
-## Ajouter une page
-`ng generate component _pages/nom` puis declarer sa route dans src/app/app.routes.ts.
+## GitHub / Render
 
-## Donnees
-fleetByte puis NHTSA (marche americain) puis catalogue local de secours (20 marques). Prix et options fictifs. Les caracteristiques manquantes ne sont pas inventees. La photo Porsche est distante (Wikimedia Commons, credit dans la page). Garage local et comparateur, financement indicatif, impression PDF.
+Copier tous les fichiers, y compris `.github/workflows/market.yml`, dans le depot AutoSelect. Commit et push sur main (branche par defaut). Activer Actions si necessaire. Dans Settings > Actions > General, autoriser les permissions d'ecriture si la politique du depot le permet. Dans Actions > Actualisation des prix Karoto > Run workflow, choisir la branche par defaut et lancer. Le workflow telecharge et valide les donnees puis commit uniquement si le JSON a change. Une protection de branche interdisant le push du bot doit etre adaptee ou le workflow devra passer par une PR. Lancer ensuite le deploiement Render si le premier redeploiement automatique n'a pas lieu. Render : Web Service Docker, branche main, Auto-Deploy On Commit, health /health, port 10000. Le workflow tourne chaque jour a 06:17 UTC (07:17 hiver, 08:17 ete), sous reserve des delais GitHub. Les depots publics inactifs peuvent voir leurs workflows planifies desactives apres 60 jours.
 
-## Docker / Render
-`docker build -t autoselect .` puis `docker run --rm -p 10000:10000 autoselect`.
-Render : Web Service, Docker, Dockerfile ./Dockerfile, PORT=10000, health check /health. Nginx sert exclusivement les fichiers statiques et redirige les routes Angular vers index.html.
+Si Karoto est inaccessible ou invalide, le workflow echoue et conserve le dernier fichier valide. Pas de secret requis. Les prix neufs, annonces individuelles, photos par reference et historique ne sont pas inclus dans cette version.
 
-## Verification
-Installation npm et compilation non verifiees : registre npm inaccessible dans l'environnement de preparation (EAI_AGAIN). Tester npm install, npm run build et les routes avant livraison.
+## Tests
+
+`python scripts/test-market.py` : test du parseur sur donnees synthetiques non publiees. Compilation Angular et import distant a verifier dans votre environnement.

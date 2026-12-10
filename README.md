@@ -24,10 +24,14 @@ Copier tous les fichiers, y compris `.github/workflows/market.yml`, dans le depo
 
 Si Karoto est inaccessible ou invalide, le workflow echoue et conserve le dernier fichier valide. Pas de secret requis. Les prix neufs, annonces individuelles, photos par reference et historique ne sont pas inclus dans cette version.
 
-## Filtres techniques du catalogue
+## Caractéristiques techniques (filtres et comparateur)
 
-Les filtres Énergie et Transmission apparaissent après le choix d’une marque et d’un modèle. Ils utilisent les motorisations du catalogue technique public fleetByte Catalog ; les références de prix Karoto restent des médianes par modèle et année. Les filtres techniques ne s’appliquent donc qu’aux années couvertes par les versions documentées. Si aucune donnée technique n’est disponible pour un modèle, les filtres restent désactivés et les prix restent consultables.
+Source : ADEME Car Labelling (https://data.ademe.fr/datasets/ademe-car-labelling), API data-fair de l'ADEME, Licence Ouverte 2.0, sans cle. Le script `scripts/update-specs.py` telecharge le CSV des vehicules neufs commercialises en France, le regroupe par marque + modele (energies, transmissions, puissance, consommation, CO2, prix neuf) et ecrit `public/data/specs.json`. Il est lance par le meme workflow GitHub Actions que les prix. Le navigateur ne lit que ce fichier statique : pas de backend, pas de dependance a la disponibilite de l'API pendant la demo.
+
+Les prix Karoto et les caracteristiques ADEME sont relies par une cle normalisee marque|modele (`src/app/_utils/vehicle-key.ts`, meme logique dans le script Python). Les filtres Energie et Transmission portent sur la gamme neuve actuelle de chaque modele : un modele qui n'est plus vendu neuf (ex. Opel Agila) n'a pas de caracteristiques et n'apparait pas quand ces filtres sont actifs. Le comparateur le signale explicitement.
+
+En local : `py -3 scripts/update-specs.py` (ou `py -3 scripts/update-specs.py chemin-vers-fichier.csv` apres telechargement manuel du CSV).
 
 ## Tests
 
-`python scripts/test-market.py` : test du parseur sur donnees synthetiques non publiees. Compilation Angular et import distant a verifier dans votre environnement.
+`python scripts/test-market.py` et `python scripts/test-specs.py` : tests des scripts d'import. `npm test` : tests Angular (Vitest).

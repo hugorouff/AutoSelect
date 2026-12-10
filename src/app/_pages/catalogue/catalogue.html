@@ -1,25 +1,109 @@
 <h1 class="text-4xl font-black">Catalogue <span class="text-sport">occasion</span></h1>
 <p class="text-titanium mt-2">Prix médians demandés dans les annonces, par modèle et année. Il ne s'agit pas de véhicules individuels disponibles à la vente.</p>
-@if(data()?.date;as day){<p class="text-sm mt-3">Source : <a class="underline" href="https://karoto.fr/donnees">Karoto (karoto.fr)</a>, données du {{day}} · Licence Ouverte 2.0</p>}
-@if(busy()){<p role="status" class="mt-5">Chargement du catalogue…</p>}
-@if(error()){<p role="alert" class="mt-5 border border-red-500 rounded-lg p-4">{{error()}} <button class="underline" (click)="load()">Réessayer</button></p>}
+@if (data()?.date; as day) {
+  <p class="text-sm mt-3">Source : <a class="underline" href="https://karoto.fr/donnees">Karoto (karoto.fr)</a>, données du {{ day }} · Licence Ouverte 2.0</p>
+}
+@if (busy()) { <p role="status" class="mt-5">Chargement du catalogue…</p> }
+@if (error()) {
+  <p role="alert" class="mt-5 border border-red-500 rounded-lg p-4">{{ error() }} <button class="underline" (click)="reload()">Réessayer</button></p>
+}
+
 <div class="bg-panel border border-white/10 rounded-2xl p-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
-<label>Recherche<input [ngModel]="query()" (ngModelChange)="query.set($event);limit.set(24)" placeholder="BMW, Golf, 2022…"></label>
-<label>Marque<select [ngModel]="make()" (ngModelChange)="selectMake($event)"><option value="">Toutes</option>@for(m of makes();track m){<option [value]="m">{{m}}</option>}</select></label>
-<label>Modèle<select [ngModel]="model()" (ngModelChange)="selectModel($event)" [disabled]="!make()"><option value="">Tous</option>@for(m of models();track m){<option [value]="m">{{m}}</option>}</select></label>
-<label>Année<select [ngModel]="year()" (ngModelChange)="year.set($event);limit.set(24)"><option value="">Toutes</option>@for(y of years();track y){<option [value]="y">{{y}}</option>}</select></label>
-<label>Énergie<select [ngModel]="energy()" (ngModelChange)="energy.set($event);limit.set(24)" [disabled]="!model()||specsBusy()||!energies().length"><option value="">Toutes</option>@for(e of energies();track e){<option [value]="e">{{energyLabel(e)}}</option>}</select></label>
-<label>Transmission<select [ngModel]="transmission()" (ngModelChange)="transmission.set($event);limit.set(24)" [disabled]="!model()||specsBusy()||!transmissions().length"><option value="">Toutes</option>@for(t of transmissions();track t){<option [value]="t">{{transmissionLabel(t)}}</option>}</select></label>
-<label>Marché<select [ngModel]="country()" (ngModelChange)="country.set($event);limit.set(24)"><option value="FR">France</option><option value="DE">Allemagne</option></select></label>
-<label>Budget maximum (€)<input type="number" min="0" [ngModel]="budget()" (ngModelChange)="budget.set(+$event || 0);limit.set(24)"></label>
-<label>Tri des prix<select [ngModel]="sort()" (ngModelChange)="sort.set($event);limit.set(24)"><option value="price">Prix croissant</option><option value="desc">Prix décroissant</option><option value="year">Année récente</option></select></label>
-<div class="flex items-end"><button class="border border-white/20 rounded-lg px-4 py-3 w-full" (click)="resetFilters()">Réinitialiser les filtres</button></div>
+  <label>Recherche
+    <input [ngModel]="query()" (ngModelChange)="update(query, $event)" placeholder="BMW, Golf, 2022…">
+  </label>
+  <label>Marque
+    <select [ngModel]="make()" (ngModelChange)="selectMake($event)">
+      <option value="">Toutes</option>
+      @for (m of makes(); track m) { <option [value]="m">{{ m }}</option> }
+    </select>
+  </label>
+  <label>Modèle
+    <select [ngModel]="model()" (ngModelChange)="selectModel($event)">
+      <option value="">Tous</option>
+      @for (m of models(); track m.id) { <option [value]="m.id">{{ m.label }}</option> }
+    </select>
+  </label>
+  <label>Année
+    <select [ngModel]="year()" (ngModelChange)="update(year, $event)">
+      <option value="">Toutes</option>
+      @for (y of years(); track y) { <option [value]="y">{{ y }}</option> }
+    </select>
+  </label>
+  <label>Énergie
+    <select [ngModel]="energy()" (ngModelChange)="update(energy, $event)" [disabled]="!energies().length">
+      <option value="">{{ energies().length ? 'Toutes' : 'Non disponible' }}</option>
+      @for (e of energies(); track e) { <option [value]="e">{{ e }}</option> }
+    </select>
+  </label>
+  <label>Transmission
+    <select [ngModel]="transmission()" (ngModelChange)="update(transmission, $event)" [disabled]="!transmissions().length">
+      <option value="">{{ transmissions().length ? 'Toutes' : 'Non disponible' }}</option>
+      @for (t of transmissions(); track t) { <option [value]="t">{{ t }}</option> }
+    </select>
+  </label>
+  <label>Marché
+    <select [ngModel]="country()" (ngModelChange)="update(country, $event)">
+      <option value="FR">France</option>
+      <option value="DE">Allemagne</option>
+    </select>
+  </label>
+  <label>Budget maximum (€)
+    <input type="number" min="0" [ngModel]="budget()" (ngModelChange)="update(budget, +$event || 0)">
+  </label>
+  <label>Tri des prix
+    <select [ngModel]="sort()" (ngModelChange)="update(sort, $event)">
+      <option value="price">Prix croissant</option>
+      <option value="desc">Prix décroissant</option>
+      <option value="year">Année récente</option>
+    </select>
+  </label>
+  <div class="flex items-end">
+    <button class="border border-white/20 rounded-lg px-4 py-3 w-full" (click)="resetFilters()">Réinitialiser les filtres</button>
+  </div>
 </div>
-@if(specsBusy()){<p class="text-titanium text-sm mt-3" role="status">Chargement des motorisations et transmissions…</p>}
-@if(specsMessage()){<p class="text-titanium text-sm mt-3">{{specsMessage()}}</p>}
-@if((energy()||transmission())&&!specsBusy()&&variants().length===0){<p class="text-titanium text-sm mt-3">Aucune donnée technique disponible : retirez ces filtres pour afficher les références de prix.</p>}
-<p class="mt-6 text-titanium">{{filtered().length}} références</p>
+
+@if (specs.available()) {
+  <p class="text-titanium text-sm mt-3">
+    Énergie et transmission : motorisations de la gamme neuve actuelle de chaque modèle
+    (<a class="underline" [href]="specs.data()?.source">ADEME Car Labelling</a>, import du {{ specs.data()?.date }}).
+    Un modèle ancien ou qui n’est plus vendu neuf n’apparaît pas avec ces filtres.
+  </p>
+} @else if (specs.failed() || (specs.data() && !specs.loading())) {
+  <p class="text-titanium text-sm mt-3">Caractéristiques techniques indisponibles : lancez le workflow GitHub Actions pour importer les données ADEME.</p>
+}
+
+<p class="mt-6 text-titanium" aria-live="polite">{{ filtered().length }} références</p>
 <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-5 mt-4">
-@for(r of filtered().slice(0,limit());track r.identifiant+'-'+r.annee){<article class="bg-panel border border-white/10 rounded-2xl p-6"><p class="text-sport text-xs uppercase tracking-widest">Occasion · {{r.annee}}</p><h2 class="text-2xl font-black mt-2">{{r.marque}} {{r.modele}}</h2><p class="text-3xl font-black mt-4">{{price(r) | currency:'EUR':'symbol':'1.0-0'}}</p><p class="text-titanium text-sm">Prix médian {{country()==='FR'?'France':'Allemagne'}}</p><dl class="grid grid-cols-2 gap-3 mt-4 text-sm"><dt>Kilométrage médian</dt><dd>{{km(r)===null?'Non disponible':(km(r)|number)+' km'}}</dd><dt>Annonces observées</dt><dd>{{count(r) ?? '—'}}</dd><dt>France</dt><dd>{{r.prix_median_france_eur===null?'—':(r.prix_median_france_eur|currency:'EUR':'symbol':'1.0-0')}}</dd><dt>Allemagne</dt><dd>{{r.prix_median_allemagne_eur===null?'—':(r.prix_median_allemagne_eur|currency:'EUR':'symbol':'1.0-0')}}</dd></dl><div class="flex flex-wrap gap-2 mt-5"><button class="bg-sport rounded-lg px-3 py-2" (click)="compare(r)">Comparer</button><button class="border border-white/20 rounded-lg px-3 py-2" (click)="save(r)">Garage</button><button class="border border-white/20 rounded-lg px-3 py-2" (click)="finance(r)">Financer</button></div></article>}@empty{ @if(!busy()&&!error()){<p>Aucun résultat pour ces filtres.</p>} }
+  @for (r of filtered().slice(0, limit()); track r.identifiant + '-' + r.annee) {
+    @let s = specsFor(r);
+    <article class="bg-panel border border-white/10 rounded-2xl p-6">
+      <p class="text-sport text-xs uppercase tracking-widest">Occasion · {{ r.annee }}</p>
+      <h2 class="text-2xl font-black mt-2">{{ r.marque }} {{ r.modele }}</h2>
+      @if (s) {
+        <ul class="flex flex-wrap gap-2 mt-3 text-xs" aria-label="Gamme neuve actuelle">
+          @for (tag of s.energies; track tag) { <li class="border border-white/15 rounded-full px-2 py-1">{{ tag }}</li> }
+          @for (tag of s.transmissions; track tag) { <li class="border border-white/15 rounded-full px-2 py-1">{{ tag }}</li> }
+        </ul>
+      }
+      <p class="text-3xl font-black mt-4">{{ price(r) | currency:'EUR':'symbol':'1.0-0' }}</p>
+      <p class="text-titanium text-sm">Prix médian {{ country() === 'FR' ? 'France' : 'Allemagne' }}</p>
+      <dl class="grid grid-cols-2 gap-3 mt-4 text-sm">
+        <dt>Kilométrage médian</dt><dd>{{ km(r) === null ? 'Non disponible' : (km(r) | number) + ' km' }}</dd>
+        <dt>Annonces observées</dt><dd>{{ count(r) ?? '—' }}</dd>
+        <dt>France</dt><dd>{{ r.prix_median_france_eur === null ? '—' : (r.prix_median_france_eur | currency:'EUR':'symbol':'1.0-0') }}</dd>
+        <dt>Allemagne</dt><dd>{{ r.prix_median_allemagne_eur === null ? '—' : (r.prix_median_allemagne_eur | currency:'EUR':'symbol':'1.0-0') }}</dd>
+      </dl>
+      <div class="flex flex-wrap gap-2 mt-5">
+        <button class="bg-sport rounded-lg px-3 py-2" (click)="compare(r)">Comparer</button>
+        <button class="border border-white/20 rounded-lg px-3 py-2" (click)="save(r)">Garage</button>
+        <button class="border border-white/20 rounded-lg px-3 py-2" (click)="finance(r)">Financer</button>
+      </div>
+    </article>
+  } @empty {
+    @if (!busy() && !error()) { <p>Aucun résultat pour ces filtres.</p> }
+  }
 </div>
-@if(filtered().length>limit()){<button class="bg-sport rounded-lg px-5 py-3 mt-6" (click)="limit.set(limit()+24)">Afficher plus</button>}
+@if (filtered().length > limit()) {
+  <button class="bg-sport rounded-lg px-5 py-3 mt-6" (click)="limit.set(limit() + 24)">Afficher plus</button>
+}

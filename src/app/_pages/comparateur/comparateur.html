@@ -1,1 +1,48 @@
-<h1 class="text-4xl font-black">Comparateur</h1><p class="text-titanium mt-2">Jusqu’à trois configurations. Prix enregistrés lors de la sélection, non contractuels.</p><div class="grid md:grid-cols-3 gap-5 mt-8">@for(s of comparison();track $index){<section class="bg-panel rounded-xl p-6 border border-white/10"><h2 class="font-bold text-xl">{{s.name}}</h2><p class="text-sport text-2xl font-bold mt-3">{{s.price | currency:'EUR'}}</p><p class="text-xs text-titanium">{{s.source}}</p><dl class="space-y-3 mt-5 text-sm"><dt>Puissance</dt><dd class="font-bold">{{s.variant.powerBhp ?? '—'}} ch</dd><dt>Énergie</dt><dd>{{s.variant.fuelType ?? 'Non renseignée'}}</dd><dt>Transmission</dt><dd>{{s.variant.gearboxType ?? 'Non renseignée'}}</dd><dt>Consommation L/100 km</dt><dd>{{s.variant.fuelEconomyCombinedL100 ?? '—'}}</dd><dt>Couleur</dt><dd>{{s.color}}</dd></dl><button class="mt-5 text-titanium" (click)="removeComparison(s)">Retirer</button></section>}@empty{<p class="text-titanium">Ajoutez des véhicules depuis le catalogue ou le garage.</p>}</div><button (click)="go('Catalogue')" class="bg-sport rounded-lg px-5 py-3 mt-6">Ajouter un véhicule</button>
+<h1 class="text-4xl font-black">Comparateur</h1>
+<p class="text-titanium mt-2">Jusqu’à trois véhicules. Prix enregistrés lors de la sélection, non contractuels.</p>
+
+<div class="grid md:grid-cols-3 gap-5 mt-8">
+  @for (s of comparison(); track s.id) {
+    @let spec = specsFor(s);
+    <section class="bg-panel rounded-xl p-6 border border-white/10 flex flex-col">
+      <h2 class="font-bold text-xl">{{ s.name }}</h2>
+      <p class="text-sport text-2xl font-bold mt-3">{{ s.price | currency:'EUR':'symbol':'1.0-0' }}</p>
+      <p class="text-xs text-titanium">{{ s.source }}</p>
+
+      <h3 class="text-xs uppercase tracking-widest text-titanium mt-5">Marché de l’occasion</h3>
+      <dl class="grid grid-cols-2 gap-x-3 gap-y-2 mt-2 text-sm">
+        <dt class="text-titanium">Kilométrage médian</dt><dd>{{ s.mileage != null ? (s.mileage | number) + ' km' : '—' }}</dd>
+        <dt class="text-titanium">Annonces observées</dt><dd>{{ s.listings ?? '—' }}</dd>
+      </dl>
+
+      <h3 class="text-xs uppercase tracking-widest text-titanium mt-5">Gamme neuve actuelle (ADEME)</h3>
+      @if (spec) {
+        <dl class="grid grid-cols-2 gap-x-3 gap-y-2 mt-2 text-sm">
+          <dt class="text-titanium">Énergies</dt><dd>{{ spec.energies.join(', ') }}</dd>
+          <dt class="text-titanium">Transmissions</dt><dd>{{ spec.transmissions.join(', ') }}</dd>
+          <dt class="text-titanium">Puissance</dt><dd class="font-bold">{{ spec.power | range:'ch' }}</dd>
+          @if (spec.fuel) { <dt class="text-titanium">Consommation mixte</dt><dd>{{ spec.fuel | range:'L/100 km':1 }}</dd> }
+          @if (spec.electric) { <dt class="text-titanium">Consommation électrique</dt><dd>{{ spec.electric | range:'kWh/100 km':1 }}</dd> }
+          <dt class="text-titanium">CO2</dt><dd>{{ spec.co2 | range:'g/km' }}</dd>
+          <dt class="text-titanium">Prix neuf</dt><dd>{{ spec.price | range:'€' }}</dd>
+          <dt class="text-titanium">Versions</dt><dd>{{ spec.versions }}</dd>
+        </dl>
+        @if (isOlder(s)) {
+          <p class="text-xs text-titanium mt-3">Valeurs de la gamme vendue neuve aujourd’hui : la version de {{ s.year }} peut différer.</p>
+        }
+      } @else if (specs.loading()) {
+        <p class="text-sm mt-2" role="status">Chargement des caractéristiques…</p>
+      } @else {
+        <p class="text-sm text-titanium mt-2">Aucune donnée technique : ce modèle n’est pas (ou plus) vendu neuf en France, ou n’est pas couvert par la base ADEME.</p>
+      }
+
+      <button class="mt-auto pt-5 text-titanium text-left" (click)="removeComparison(s)">Retirer</button>
+    </section>
+  } @empty {
+    <p class="text-titanium">Ajoutez des véhicules depuis le catalogue ou le garage.</p>
+  }
+</div>
+<button (click)="go('Catalogue')" class="bg-sport rounded-lg px-5 py-3 mt-6">Ajouter un véhicule</button>
+@if (specs.available()) {
+  <p class="text-xs text-titanium mt-4">Caractéristiques : <a class="underline" [href]="specs.data()?.source">ADEME Car Labelling</a> (Licence Ouverte 2.0), import du {{ specs.data()?.date }}.</p>
+}

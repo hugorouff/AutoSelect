@@ -4,7 +4,7 @@ server {
     root /usr/share/nginx/html;
     index index.html;
     location / { try_files $uri $uri/ /index.html; }
-    location = /data/market.json { add_header Cache-Control "no-cache"; try_files $uri =404; }
+    location ^~ /data/ { add_header Cache-Control "no-cache"; try_files $uri =404; }
     location = /index.html { add_header Cache-Control "no-cache"; }
     location = /health { access_log off; return 200 "ok\n"; }
 }

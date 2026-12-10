@@ -5,7 +5,8 @@
   @for (s of comparison(); track s.id) {
     @let spec = specsFor(s);
     <section class="bg-panel rounded-xl p-6 border border-white/10 flex flex-col">
-      <h2 class="font-bold text-xl">{{ s.name }}</h2>
+      <app-vehicle-photo [brand]="s.brand ?? ''" [model]="s.model ?? ''" />
+      <h2 class="font-bold text-xl mt-3">{{ s.name }}</h2>
       <p class="text-sport text-2xl font-bold mt-3">{{ s.price | currency:'EUR':'symbol':'1.0-0' }}</p>
       <p class="text-xs text-titanium">{{ s.source }}</p>
 

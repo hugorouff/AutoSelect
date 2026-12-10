@@ -1,3 +1,4 @@
+import {VehiclePhoto} from '../../_components/vehicle-card/vehicle-photo';
 import {Component, OnInit, inject} from '@angular/core';
 import {CurrencyPipe, DecimalPipe} from '@angular/common';
 import {Saved} from '../../_interfaces/saved';
@@ -6,7 +7,7 @@ import {RangePipe} from '../../_pipes/range';
 import {AutoSelectState} from '../../_services/autoselect-state';
 import {VehicleSpecsService} from '../../_services/vehicle-specs';
 
-@Component({selector: 'app-comparateur', imports: [CurrencyPipe, DecimalPipe, RangePipe], templateUrl: './comparateur.html'})
+@Component({selector: 'app-comparateur', imports: [VehiclePhoto, CurrencyPipe, DecimalPipe, RangePipe], templateUrl: './comparateur.html'})
 export class Comparateur implements OnInit {
   private state = inject(AutoSelectState);
   readonly specs = inject(VehicleSpecsService);

@@ -78,7 +78,8 @@
   @for (r of filtered().slice(0, limit()); track r.identifiant + '-' + r.annee) {
     @let s = specsFor(r);
     <article class="bg-panel border border-white/10 rounded-2xl p-6">
-      <p class="text-sport text-xs uppercase tracking-widest">Occasion · {{ r.annee }}</p>
+      <app-vehicle-photo [brand]="r.marque" [model]="r.modele" />
+      <p class="text-sport text-xs uppercase tracking-widest mt-3">Occasion · {{ r.annee }}</p>
       <h2 class="text-2xl font-black mt-2">{{ r.marque }} {{ r.modele }}</h2>
       @if (s) {
         <ul class="flex flex-wrap gap-2 mt-3 text-xs" aria-label="Gamme neuve actuelle">
@@ -86,6 +87,16 @@
           @for (tag of s.transmissions; track tag) { <li class="border border-white/15 rounded-full px-2 py-1">{{ tag }}</li> }
         </ul>
       }
+      @if (s) {
+        <dl class="grid grid-cols-2 gap-2 mt-3 text-sm">
+          <dt>Puissance</dt><dd>{{ s.power | range:'ch' }}</dd>
+          <dt>Consommation</dt><dd>{{ s.fuel | range:'L/100 km':1 }}</dd>
+          @if(s.electric){<dt>Consommation électrique</dt><dd>{{s.electric | range:'kWh/100 km':1}}</dd>}
+          <dt>CO2</dt><dd>{{s.co2 | range:'g/km'}}</dd>
+          <dt>Prix neuf</dt><dd>{{s.price | range:'€'}}</dd>
+        </dl>
+        <p class="text-xs text-titanium mt-2">Gamme neuve ADEME, pas nécessairement celle de {{r.annee}}.</p>
+      } @else { <p class="text-xs text-titanium mt-2">Caractéristiques techniques non renseignées.</p> }
       <p class="text-3xl font-black mt-4">{{ price(r) | currency:'EUR':'symbol':'1.0-0' }}</p>
       <p class="text-titanium text-sm">Prix médian {{ country() === 'FR' ? 'France' : 'Allemagne' }}</p>
       <dl class="grid grid-cols-2 gap-3 mt-4 text-sm">

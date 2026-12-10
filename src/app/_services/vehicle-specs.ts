@@ -1,3 +1,4 @@
+import {importAdemeCsv} from '../_utils/ademe-csv';
 import {Injectable, computed, inject, signal} from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {ModelSpecs, SpecsData} from '../_interfaces/specs';
@@ -17,9 +18,18 @@ export class VehicleSpecsService {
     this.loading.set(true);
     this.failed.set(false);
     this.http.get<SpecsData>('data/specs.json').subscribe({
-      next: data => { this.data.set(data); this.loading.set(false); },
-      error: () => { this.failed.set(true); this.loading.set(false); },
+      next: data => { if(Object.keys(data.models ?? {}).length){this.data.set(data); this.loading.set(false);} else void this.fallback(); },
+      error: () => { void this.fallback(); },
     });
+  }
+
+  private async fallback(): Promise<void> {
+    try {
+      for(const url of ['https://data.ademe.fr/data-fair/api/v1/datasets/ademe-car-labelling/raw','https://www.data.gouv.fr/api/1/datasets/r/669a1f00-299f-4c7c-9db2-cd32401e7b25']) {
+        try { const r=await fetch(url,{signal:AbortSignal.timeout(15000)}); if(!r.ok)continue; const data=importAdemeCsv(await r.text());this.data.set(data);return; } catch { /* source suivante */ }
+      }
+      this.failed.set(true);
+    } finally { this.loading.set(false); }
   }
 
   find(brand: string | undefined, model: string | undefined): ModelSpecs | null {

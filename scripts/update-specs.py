@@ -78,6 +78,9 @@ def columns(fieldnames):
         'co2_min': 'CO2 vitesse mixte Min', 'co2_max': 'CO2 vitesse mixte Max', 'price': 'Prix véhicule',
     }
     result = {key: found.get(norm(name)) for key, name in wanted.items()}
+    aliases = {'brand': ['marque'], 'model': ['modele', 'modèle'], 'energy': ['energie', 'type energie', 'carburant'], 'gearbox': ['type de boite', 'type boite', 'boite de vitesse', 'type de boîte de vitesses', 'boite de vitesses']}
+    for key, names in aliases.items():
+        if not result[key]: result[key] = next((found[norm(n)] for n in names if norm(n) in found), None)
     missing = [wanted[k] for k in ('brand', 'model', 'energy', 'gearbox') if not result[k]]
     if missing: raise ValueError('Colonnes CSV inattendues : ' + ', '.join(missing))
     return result
@@ -96,7 +99,10 @@ def rounded(pair, digits=0):
 
 
 def convert(raw):
-    reader = csv.DictReader(io.StringIO(decode(raw)), delimiter=';')
+    text = decode(raw)
+    try: dialect = csv.Sniffer().sniff(text[:16384], delimiters=';,\t')
+    except csv.Error as exc: raise ValueError('Format CSV invalide') from exc
+    reader = csv.DictReader(io.StringIO(text), dialect=dialect)
     col = columns(reader.fieldnames)
     get = lambda row, key: (row.get(col[key]) or '').strip() if col[key] else ''
     models, count = {}, 0
@@ -146,8 +152,16 @@ def report(models):
 def main():
     if len(sys.argv) > 1: raw = Path(sys.argv[1]).read_bytes()
     else:
-        with urlopen(Request(URL, headers={'User-Agent': 'AutoSelect student project/5'}), timeout=60) as response:
-            raw = response.read(30_000_001)
+        errors = []
+        for url in (URL, 'https://www.data.gouv.fr/api/1/datasets/r/669a1f00-299f-4c7c-9db2-cd32401e7b25'):
+            try:
+                with urlopen(Request(url, headers={'User-Agent': 'AutoSelect student project/5'}), timeout=60) as response:
+                    raw = response.read(30_000_001)
+                convert(raw)
+                break
+            except Exception as exc:
+                errors.append(str(exc))
+        else: raise ValueError('Sources ADEME indisponibles : ' + '; '.join(errors))
     if len(raw) > 30_000_000: raise ValueError('CSV trop volumineux')
     models, count = convert(raw)
     old = json.loads(OUT.read_text(encoding='utf-8')) if OUT.exists() else {}

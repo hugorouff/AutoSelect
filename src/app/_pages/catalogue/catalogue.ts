@@ -1,3 +1,5 @@
+import {RangePipe} from '../../_pipes/range';
+import {VehiclePhoto} from '../../_components/vehicle-card/vehicle-photo';
 import {Component, OnInit, WritableSignal, computed, inject, signal} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {CurrencyPipe, DecimalPipe} from '@angular/common';
@@ -11,7 +13,7 @@ import {VehicleSpecsService} from '../../_services/vehicle-specs';
 const PAGE = 24;
 const byFr = (a: string, b: string) => a.localeCompare(b, 'fr');
 
-@Component({selector: 'app-catalogue', imports: [FormsModule, CurrencyPipe, DecimalPipe], templateUrl: './catalogue.html'})
+@Component({selector: 'app-catalogue', imports: [RangePipe, VehiclePhoto, FormsModule, CurrencyPipe, DecimalPipe], templateUrl: './catalogue.html'})
 export class Catalogue implements OnInit {
   private state = inject(AutoSelectState);
   private market = inject(MarketDataService);

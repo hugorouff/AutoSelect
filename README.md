@@ -35,3 +35,13 @@ En local : `py -3 scripts/update-specs.py` (ou `py -3 scripts/update-specs.py ch
 ## Tests
 
 `python scripts/test-market.py` et `python scripts/test-specs.py` : tests des scripts d'import. `npm test` : tests Angular (Vitest).
+
+## Correctif catalogue et photos
+
+- Les prix Karoto restent disponibles dans `public/data/market.json`, sans backend.
+- Les caractéristiques ADEME sont chargées depuis `public/data/specs.json`. Si ce fichier est vide ou inaccessible, le navigateur tente les deux sources CSV publiques. Les restrictions CORS ou une panne des sources peuvent empêcher ce secours ; le workflow GitHub Actions permet de publier le JSON statique à la place.
+- L'import Python détecte le séparateur CSV et essaie aussi la ressource officielle data.gouv.fr. Pour alimenter le fichier avant déploiement : `python scripts/update-specs.py` (ou fournir le chemin d'un CSV téléchargé).
+- Les photos illustratives sont recherchées à la demande dans Wikimedia Commons, avec auteur, licence et lien vers la fiche du fichier. Elles sont mises en cache en mémoire par modèle ; l'année exacte n'est pas garantie. Une photo introuvable est explicitement indiquée, jamais remplacée par une photo arbitraire.
+- Les caractéristiques ADEME décrivent la gamme neuve, pas nécessairement les versions historiques. Les données manquantes ne sont pas inventées.
+- Aucun serveur applicatif, proxy API, secret ou base de données : Angular + Tailwind, fichiers statiques et requêtes publiques depuis le navigateur. GitHub Actions est uniquement une tâche de préparation des données.
+- Utiliser Node.js compatible Angular 22 (24.15+ par exemple) : `npm ci`, `npm run build`, `npm start`.

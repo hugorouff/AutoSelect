@@ -1,6 +1,32 @@
 {
- "ds/3-e-tense":{"range":404,"power":156,"battery":54,"consumption":15.6,"source":"https://www.dsautomobiles.fr/modeles-ds/ds-3/electric.html","version":"156 ch, batterie annoncée 54 kWh; consommation configurateur 156 Wh/km"},
- "opel/mokka-electric":{"range":402,"power":156,"consumption":15.7,"source":"https://www.opel.fr/vehicules/nouveau-mokka/mokka/overview-new.html","version":"156 ch; consommation moyenne de la plage 15,2–16,2"},
- "peugeot/e-2008":{"range":406,"power":156,"battery":54,"consumption":15.4,"source":"https://www.peugeot.fr/nos-vehicules/suv-peugeot-2008/electrique.html","version":"156 ch; consommation moyenne de la plage 15,3–15,5"},
- "peugeot/e-208":{"range":433,"power":156,"battery":51,"source":"https://www.peugeot.fr/nos-vehicules/gamme/vehicules-electriques.html","version":"156 ch, batterie annoncée 51 kWh"}
+  "ds/3-e-tense": {
+    "range": 404,
+    "power": 156,
+    "battery": 54,
+    "consumption": 15.6,
+    "source": "https://www.dsautomobiles.fr/modeles-ds/ds-3/electric.html",
+    "version": "156 ch, batterie annoncée 54 kWh; consommation configurateur 156 Wh/km"
+  },
+  "opel/mokka-electric": {
+    "range": 402,
+    "power": 156,
+    "consumption": 15.7,
+    "source": "https://www.opel.fr/vehicules/nouveau-mokka/mokka/overview-new.html",
+    "version": "156 ch; consommation moyenne de la plage 15,2–16,2"
+  },
+  "peugeot/e-2008": {
+    "range": 406,
+    "power": 156,
+    "battery": 54,
+    "consumption": 15.4,
+    "source": "https://www.peugeot.fr/nos-vehicules/suv-peugeot-2008/electrique.html",
+    "version": "156 ch; consommation moyenne de la plage 15,3–15,5"
+  },
+  "peugeot/e-208": {
+    "range": 433,
+    "power": 156,
+    "battery": 51,
+    "source": "https://www.peugeot.fr/nos-vehicules/208/electrique.html",
+    "version": "156 ch, batterie annoncée 51 kWh"
+  }
 }

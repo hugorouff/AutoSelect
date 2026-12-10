@@ -1,4 +1,4 @@
-# AutoSelect Electric V7
+# AutoSelect Electric V8
 
 Projet Fil orange : Angular 22, TypeScript, Tailwind CSS, HTML/CSS. Aucun back-end, aucune base de données serveur. L'application peut être servie statiquement. `npm ci`, `npm start`, `npm run build` (version Node compatible Angular 22 requise).
 
@@ -10,7 +10,7 @@ Projet Fil orange : Angular 22, TypeScript, Tailwind CSS, HTML/CSS. Aucun back-e
 - Les mises à jour GitHub Actions de Karoto/ADEME ne remplacent pas les fiches indépendantes. Les photos Wikimedia restent illustratives, avec crédits et licence. Catalogue non exhaustif.
 
 ## Design interactif
-Les maquettes génériques sont supprimées. Les vues intégrées Sketchfab sont des modèles tiers identifiés, chargés seulement sur demande, avec crédit et lien source. Model Y (scan), Mokka 2021 (carrosserie), e-208 2020, Zoe 2012, Ioniq 5. Les versions et millésimes peuvent différer. Le configurateur officiel Tesla Model 3 est accessible en lien externe. Les autres véhicules ont accès au site de leur marque, sans prétendre qu'un modèle 3D y est systématiquement disponible. Aucun iframe constructeur forcé, aucun téléchargement de fichier propriétaire. Les services tiers peuvent bloquer leur rendu ou demander un consentement. Les fichiers GLB autorisés peuvent être ajoutés au dossier public/models et associés par manifest.json, ou importés localement. Pas de modèle inventé.
+Les maquettes génériques sont supprimées. Les vues intégrées Sketchfab sont des modèles tiers identifiés, chargés seulement sur demande, avec crédit et lien source. Model Y (scan), Mokka 2021 (carrosserie), e-208 2020, Zoe 2012, Ioniq 5. Les versions et millésimes peuvent différer. Le configurateur officiel Tesla Model 3 est accessible en lien externe. Les liens pointent uniquement vers une fiche de modèle renseignée dans manufacturer-models.json ; aucun renvoi générique vers une marque. Les modèles sans fiche renseignée affichent une indisponibilité. Les liens externes peuvent évoluer. Aucun iframe constructeur forcé, aucun téléchargement de fichier propriétaire. Les services tiers peuvent bloquer leur rendu ou demander un consentement. Les fichiers GLB autorisés peuvent être ajoutés au dossier public/models et associés par manifest.json, ou importés localement. Pas de modèle inventé.
 
 ## Tests et fonctions
 Comparateur (jusqu'à trois voitures), garage local, financement et aperçu PDF local conservés. Prix absent affiché comme inconnu et financement depuis fiche désactivé. Les huit tests Python passent. Installation npm non réalisable dans l'environnement de correction : cache incomplet et Node 22.16 non compatible avec certaines dépendances. Compilation Angular, rendu WebGL, chargement des photos et intégration des iframes à tester sur votre machine.

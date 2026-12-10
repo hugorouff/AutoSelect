@@ -1,8 +1,7 @@
 import {Component, input, signal, computed, inject, CUSTOM_ELEMENTS_SCHEMA, DestroyRef} from '@angular/core';
 import {DomSanitizer} from '@angular/platform-browser';
-import sites from '../../../../public/data/manufacturer-sites.json';
 import models from '../../../../public/data/manufacturer-models.json';
-const brandSites:Record<string,string>=sites, modelSites:Record<string,string>=models;
+const modelSites:Record<string,string>=models;
 const embeds:Record<string,{uid:string;credit:string}>={
  'tesla/model-y':{uid:'1bdfb6c1cee0455bb791c84f3cd80cbf',credit:'Tesla Model Y 3D Scan — My Engineering Ltd.'},
  'opel/mokka-electric':{uid:'55a818afe5704879aac12f754f1f37c1',credit:'Opel Mokka 2021 — SQUIR3D (carrosserie, finition non garantie)'},
@@ -18,7 +17,7 @@ const configs:Record<string,string>={
 };
 @Component({selector:'app-vehicle-3d',schemas:[CUSTOM_ELEMENTS_SCHEMA],template:`
 <div class="flex flex-wrap gap-2 mt-3">
-@if(site()){<a class="bg-sport rounded-lg px-3 py-2 text-sm" [href]="site()" target="_blank" rel="noopener noreferrer">{{direct()?'Fiche constructeur ↗':'Site officiel de la marque ↗'}}</a>}
+@if(site()){<a class="bg-sport rounded-lg px-3 py-2 text-sm" [href]="site()" target="_blank" rel="noopener noreferrer">Voir ce véhicule chez le constructeur ↗</a>}@else{<span class="text-xs text-titanium self-center">Fiche officielle de ce modèle non renseignée</span>}
 <button type="button" class="border border-white/20 rounded-lg px-3 py-2 text-sm" (click)="toggle()">{{open()?'Fermer':'Visite 3D / design'}}</button></div>
 @if(open()){
 <div class="mt-3 rounded-xl bg-black/30 p-3">
@@ -35,7 +34,7 @@ const configs:Record<string,string>={
 export class Vehicle3d {
  model=input(''); open=signal(false); glb=signal(''); viewerReady=signal(false); credit=signal(''); message=signal('');
  private sanitizer=inject(DomSanitizer); private destroy=inject(DestroyRef);
- direct=computed(()=>!!modelSites[this.model()]); site=computed(()=>modelSites[this.model()]??brandSites[this.model().split('/')[0]]??''); config=computed(()=>configs[this.model()]??''); embed=computed(()=>embeds[this.model()]);
+ site=computed(()=>modelSites[this.model()]??''); config=computed(()=>configs[this.model()]??''); embed=computed(()=>embeds[this.model()]);
  embedUrl=computed(()=>this.sanitizer.bypassSecurityTrustResourceUrl('https://sketchfab.com/models/'+(this.embed()?.uid??'')+'/embed'));
  constructor(){this.destroy.onDestroy(()=>this.clearModel());}
  async toggle(){this.open.update(v=>!v);if(!this.open()||this.glb())return;try{const r=await fetch('models/manifest.json');if(!r.ok)return;const e=(await r.json())[this.model()];if(e&&typeof e.credit==='string'&&/^[-a-zA-Z0-9_]+\.glb$/i.test(e.file)){await ensureViewer();this.glb.set('models/'+e.file);this.credit.set(e.credit);this.viewerReady.set(true);}}catch{/* official link remains available */}}

@@ -24,6 +24,10 @@ Copier tous les fichiers, y compris `.github/workflows/market.yml`, dans le depo
 
 Si Karoto est inaccessible ou invalide, le workflow echoue et conserve le dernier fichier valide. Pas de secret requis. Les prix neufs, annonces individuelles, photos par reference et historique ne sont pas inclus dans cette version.
 
+## Filtres techniques du catalogue
+
+Les filtres Énergie et Transmission apparaissent après le choix d’une marque et d’un modèle. Ils utilisent les motorisations du catalogue technique public fleetByte Catalog ; les références de prix Karoto restent des médianes par modèle et année. Les filtres techniques ne s’appliquent donc qu’aux années couvertes par les versions documentées. Si aucune donnée technique n’est disponible pour un modèle, les filtres restent désactivés et les prix restent consultables.
+
 ## Tests
 
 `python scripts/test-market.py` : test du parseur sur donnees synthetiques non publiees. Compilation Angular et import distant a verifier dans votre environnement.

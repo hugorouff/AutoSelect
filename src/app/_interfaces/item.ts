@@ -1,1 +1,1 @@
-export interface Item {id:string;name:string;country?:string;hex?:string;hexCode?:string;powerBhp?:number;fuelType?:string;gearboxType?:string;fuelEconomyCombinedL100?:number;yearFrom?:number;topSpeedKph?:number;acceleration0100Kph?:number;}
+export interface Item {id:string;name:string;country?:string;hex?:string;hexCode?:string;powerBhp?:number;fuelType?:string;gearboxType?:string;fuelEconomyCombinedL100?:number;yearFrom?:number;yearTo?:number;topSpeedKph?:number;acceleration0100Kph?:number;}

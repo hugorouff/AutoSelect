@@ -3,7 +3,7 @@ export interface Saved {
   id: string;
   electricId?: string;
   name: string;
-  price: number;
+  price: number | null;
   source?: string;
   brand?: string;
   model?: string;

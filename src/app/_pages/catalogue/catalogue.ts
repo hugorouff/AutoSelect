@@ -1,4 +1,5 @@
-import {isElectric} from '../../_utils/electric';
+import official from '../../../../public/data/official-specs.json';
+import {isElectric, manufacturerVariants} from '../../_utils/electric';
 import {Vehicle3d} from '../../_components/vehicle-card/vehicle-3d';
 import {RangePipe} from '../../_pipes/range';
 import {VehiclePhoto} from '../../_components/vehicle-card/vehicle-photo';
@@ -36,7 +37,7 @@ export class Catalogue implements OnInit {
   readonly sort = signal<'price' | 'desc' | 'year'>('price');
   readonly limit = signal(PAGE);
 
-  readonly rows = computed(() => (this.data()?.rows ?? []).filter(r => isElectric(r.identifiant, r.annee)));
+  readonly rows = computed(() => [...(this.data()?.rows ?? []), ...manufacturerVariants.filter(v=>!this.data()?.rows.some(r=>r.identifiant===v.identifiant))].filter(r => isElectric(r.identifiant, r.annee)));
   readonly makes = computed(() => [...new Set(this.rows().map(r => r.marque))].sort(byFr));
 
   /** Un modèle par identifiant ; la marque est ajoutée au libellé tant qu’aucune n’est choisie. */
@@ -74,15 +75,15 @@ export class Catalogue implements OnInit {
     return this.scope()
       .filter(r => {
         const p = this.price(r);
-        if (p === null || p <= 0) return false;
+        if (!r.manufacturerOnly && (p === null || p <= 0)) return false;
         if (year && r.annee !== year) return false;
-        if (budget && p > budget) return false;
+        if (budget && (p === null || p > budget)) return false;
         if (q && !`${r.marque} ${r.modele} ${r.annee}`.toLocaleLowerCase('fr').includes(q)) return false;
         return true;
       })
       .sort((a, b) => sort === 'year' ? b.annee - a.annee
-        : sort === 'desc' ? (this.price(b) ?? 0) - (this.price(a) ?? 0)
-        : (this.price(a) ?? 0) - (this.price(b) ?? 0));
+        : sort === 'desc' ? (this.price(b) ?? -1) - (this.price(a) ?? -1)
+        : (this.price(a) ?? Infinity) === (this.price(b) ?? Infinity) ? 0 : (this.price(a) ?? Infinity) - (this.price(b) ?? Infinity));
   });
 
   ngOnInit() {
@@ -121,6 +122,7 @@ export class Catalogue implements OnInit {
     this.limit.set(PAGE);
   }
 
+  officialFor(r:MarketRow){return (official as Record<string,{range:number;power:number;battery?:number;consumption?:number;source:string;version:string}>)[r.identifiant];}
   specsFor(r: MarketRow): ModelSpecs | null { return this.specsById().get(r.identifiant) ?? null; }
   price(r: MarketRow) { return this.country() === 'FR' ? r.prix_median_france_eur : r.prix_median_allemagne_eur; }
   km(r: MarketRow) { return this.country() === 'FR' ? r.km_median_france : r.km_median_allemagne; }
@@ -152,13 +154,13 @@ export class Catalogue implements OnInit {
 
   private snapshot(r: MarketRow): Saved | null {
     const price = this.price(r);
-    if (price === null || !isElectric(r.identifiant, r.annee)) return null;
+    if (!isElectric(r.identifiant, r.annee)) return null;
     return {
       id: crypto.randomUUID(),
       electricId: r.identifiant,
       name: `${r.marque} ${r.modele} (${r.annee})`,
       price,
-      source: `Karoto ${this.country()} · ${r.date_extraction}`,
+      source: r.manufacturerOnly ? "Version électrique · prix à vérifier chez le constructeur" : `Karoto ${this.country()} · ${r.date_extraction}`,
       brand: r.marque,
       model: r.modele,
       year: r.annee,

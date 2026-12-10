@@ -1,5 +1,5 @@
 <h1 class="text-4xl font-black">Catalogue <span class="text-sport">100 % électrique</span></h1>
-<p class="text-titanium mt-2">Prix médians demandés dans les annonces, par modèle et année. Seuls les modèles identifiables comme électriques sans ambiguïté sont retenus. Il ne s'agit pas de véhicules individuels disponibles à la vente.</p>
+<p class="text-titanium mt-2">Prix médians demandés dans les annonces, par modèle et année. Versions électriques uniquement, y compris les gammes mixtes. Les fiches sans prix vérifié sont visibles hors filtre budget. Il ne s'agit pas de véhicules individuels disponibles à la vente.</p>
 @if (data()?.date; as day) {
   <p class="text-sm mt-3">Source : <a class="underline" href="https://karoto.fr/donnees">Karoto (karoto.fr)</a>, données du {{ day }} · Licence Ouverte 2.0</p>
 }
@@ -55,7 +55,7 @@
   <p class="text-titanium text-sm mt-3">
     Énergie et transmission : motorisations de la gamme neuve actuelle de chaque modèle
     (<a class="underline" [href]="specs.data()?.source">ADEME Car Labelling</a>, import du {{ specs.data()?.date }}).
-    Les modèles à motorisations mixtes sont exclus du catalogue, car les prix Karoto ne distinguent pas les énergies.
+    Les versions électriques des gammes mixtes sont référencées séparément, sans prix médian toutes motorisations.
   </p>
 } @else if (specs.failed() || (specs.data() && !specs.loading())) {
   <p class="text-titanium text-sm mt-3">Caractéristiques techniques indisponibles : lancez le workflow GitHub Actions pour importer les données ADEME.</p>
@@ -69,8 +69,9 @@
       <app-vehicle-photo [brand]="r.marque" [model]="r.modele" />
       <app-vehicle-3d [model]="r.identifiant" />
       <p class="text-sport text-sm mt-2">100 % électrique</p>
-      <p class="text-sport text-xs uppercase tracking-widest mt-3">Occasion · {{ r.annee }}</p>
+      <p class="text-sport text-xs uppercase tracking-widest mt-3">{{r.manufacturerOnly ? 'Version électrique · depuis ' : 'Occasion · '}}{{ r.annee }}</p>
       <h2 class="text-2xl font-black mt-2">{{ r.marque }} {{ r.modele }}</h2>
+      @if (officialFor(r); as o) {<dl class="grid grid-cols-2 gap-2 mt-3 text-sm"><dt>Autonomie WLTP annoncée</dt><dd>{{o.range}} km</dd><dt>Puissance</dt><dd>{{o.power}} ch</dd>@if(o.battery){<dt>Batterie annoncée</dt><dd>{{o.battery}} kWh</dd>}@if(o.consumption){<dt>Consommation indicative</dt><dd>{{o.consumption}} kWh/100 km</dd>}</dl><p class="text-xs text-titanium"><a class="underline" [href]="o.source" target="_blank" rel="noopener noreferrer">Source constructeur</a> · {{o.version}}</p>}
       @if (s) {
         <ul class="flex flex-wrap gap-2 mt-3 text-xs" aria-label="Gamme neuve actuelle">
           @for (tag of s.energies; track tag) { <li class="border border-white/15 rounded-full px-2 py-1">{{ tag }}</li> }
@@ -86,8 +87,8 @@
         </dl>
         <p class="text-xs text-titanium mt-2">Gamme neuve ADEME, pas nécessairement celle de {{r.annee}}.</p>
       } @else { <p class="text-xs text-titanium mt-2">Caractéristiques techniques non renseignées.</p> }
-      <p class="text-3xl font-black mt-4">{{ price(r) | currency:'EUR':'symbol':'1.0-0' }}</p>
-      <p class="text-titanium text-sm">Prix médian {{ country() === 'FR' ? 'France' : 'Allemagne' }}</p>
+      <p class="text-3xl font-black mt-4">{{ price(r) === null ? 'Prix sur le site constructeur' : (price(r) | currency:'EUR':'symbol':'1.0-0') }}</p>
+      <p class="text-titanium text-sm">{{r.manufacturerOnly ? 'Pas de prix occasion spécifique vérifié' : 'Prix médian '+(country() === 'FR' ? 'France' : 'Allemagne')}}</p>
       <dl class="grid grid-cols-2 gap-3 mt-4 text-sm">
         <dt>Kilométrage médian</dt><dd>{{ km(r) === null ? 'Non disponible' : (km(r) | number) + ' km' }}</dd>
         <dt>Annonces observées</dt><dd>{{ count(r) ?? '—' }}</dd>
@@ -97,7 +98,7 @@
       <div class="flex flex-wrap gap-2 mt-5">
         <button class="bg-sport rounded-lg px-3 py-2" (click)="compare(r)">Comparer</button>
         <button class="border border-white/20 rounded-lg px-3 py-2" (click)="save(r)">Garage</button>
-        <button class="border border-white/20 rounded-lg px-3 py-2" (click)="finance(r)">Financer</button>
+        <button class="border border-white/20 rounded-lg px-3 py-2" [disabled]="price(r) === null" (click)="finance(r)">Financer</button>
       </div>
     </article>
   } @empty {
